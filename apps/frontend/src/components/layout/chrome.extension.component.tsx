@@ -1,6 +1,8 @@
 import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const ChromeExtensionComponent = () => {
   const { billingEnabled } = useVariables();
+  const t = useT();
   if (!billingEnabled) {
     return null;
   }
@@ -8,7 +10,10 @@ export const ChromeExtensionComponent = () => {
     <a
       href="https://chromewebstore.google.com/detail/postiz/cidhffagahknaeodkplfbcpfeielnkjl"
       target="_blank"
-      className="hover:text-newTextColor"
+      rel="noopener noreferrer"
+      aria-label={t('chrome_extension', 'Chrome extension')}
+      title={t('chrome_extension', 'Chrome extension')}
+      className="flex items-center justify-center w-[36px] h-[36px] rounded-[8px] hover:bg-boxHover hover:text-newTextColor transition-colors"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

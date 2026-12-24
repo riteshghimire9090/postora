@@ -9,6 +9,7 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { Button } from '@gitroom/react/form/button';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
 interface ErrorRow {
   id: string;
@@ -44,6 +45,7 @@ const safeParse = (value: string) => {
 const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
   const modal = useModals();
   const toaster = useToaster();
+  const t = useT();
   const parsedMessage = useMemo(() => safeParse(row.message), [row.message]);
   const parsedBody = useMemo(() => safeParse(row.body), [row.body]);
 
@@ -55,18 +57,29 @@ const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
         2
       )
     );
-    toaster.show('Debug code copied to clipboard', 'success');
-  }, [parsedMessage, parsedBody, row, toaster]);
+    toaster.show(
+      t('admin_debug_copied', 'Debug info copied to clipboard'),
+      'success'
+    );
+  }, [parsedMessage, parsedBody, row, toaster, t]);
 
   return (
-    <div className="rounded-[4px] border border-newTableBorder bg-newBgColorInner px-[16px] pb-[16px] relative w-full max-h-[80vh] overflow-auto">
-      <div className="sticky top-0 bg-newBgColorInner py-[16px] flex items-center justify-between gap-[12px] z-10 border-b border-newTableBorder mb-[12px]">
-        <div className="text-[16px] font-[600]">Error Details</div>
+    <div className="rounded-[10px] border border-newTableBorder bg-newBgColorInner px-[20px] pb-[20px] relative w-full max-h-[80vh] overflow-auto text-newTextColor">
+      <div className="sticky top-0 bg-newBgColorInner py-[16px] flex items-center justify-between gap-[12px] z-10 border-b border-newTableBorder mb-[16px]">
+        <div className="text-[16px] font-[600]">
+          {t('admin_error_details', 'Error details')}
+        </div>
         <div className="flex gap-[8px] items-center">
-          <Button onClick={copyAll}>Copy Debug Code</Button>
+          <Button
+            className="rounded-[8px] text-[13px] font-[500]"
+            onClick={copyAll}
+          >
+            {t('admin_copy_debug_info', 'Copy debug info')}
+          </Button>
           <button
-            className="outline-none w-[28px] h-[28px] flex items-center justify-center hover:bg-tableBorder cursor-pointer rounded"
+            className="outline-none w-[32px] h-[32px] flex items-center justify-center text-textItemBlur hover:text-newTextColor hover:bg-boxHover cursor-pointer rounded-[8px] transition-colors"
             type="button"
+            aria-label={t('close', 'Close')}
             onClick={() => modal.closeAll()}
           >
             <svg
@@ -87,24 +100,32 @@ const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-[12px] text-[13px] mb-[12px]">
+      <div className="grid grid-cols-2 mobile:grid-cols-1 gap-[12px] text-[13px] mb-[16px] p-[14px] rounded-[8px] bg-newBgColor border border-newTableBorder">
         <div>
-          <div className="opacity-60">Platform</div>
-          <div>{row.platform}</div>
+          <div className="text-[12px] text-textItemBlur">
+            {t('platform', 'Platform')}
+          </div>
+          <div className="font-[500] capitalize">{row.platform}</div>
         </div>
         <div>
-          <div className="opacity-60">Created</div>
+          <div className="text-[12px] text-textItemBlur">
+            {t('admin_created', 'Created')}
+          </div>
           <div>{new Date(row.createdAt).toLocaleString()}</div>
         </div>
         <div>
-          <div className="opacity-60">Organization</div>
+          <div className="text-[12px] text-textItemBlur">
+            {t('organization', 'Organization')}
+          </div>
           <div>
             {row.organization?.name}{' '}
-            <span className="opacity-60">({row.organization?.id})</span>
+            <span className="text-textItemBlur">({row.organization?.id})</span>
           </div>
         </div>
         <div>
-          <div className="opacity-60">Users</div>
+          <div className="text-[12px] text-textItemBlur">
+            {t('admin_users', 'Users')}
+          </div>
           <div className="break-all">
             {row.organization?.users
               ?.map((u) => u.user?.email)
@@ -112,21 +133,27 @@ const ErrorDetailsModal: FC<{ row: ErrorRow }> = ({ row }) => {
               .join(', ') || '—'}
           </div>
         </div>
-        <div className="col-span-2">
-          <div className="opacity-60">Post ID</div>
-          <div>{row.postId}</div>
+        <div className="col-span-2 mobile:col-span-1">
+          <div className="text-[12px] text-textItemBlur">
+            {t('admin_post_id', 'Post ID')}
+          </div>
+          <div className="font-mono text-[12px]">{row.postId}</div>
         </div>
       </div>
 
-      <div className="text-[13px] font-[600] mb-[6px]">message</div>
-      <pre className="text-[12px] bg-sixth p-[12px] rounded overflow-auto max-h-[40vh] whitespace-pre-wrap break-all">
+      <div className="text-[13px] font-[600] mb-[6px]">
+        {t('admin_error_message', 'Message')}
+      </div>
+      <pre className="text-[12px] bg-newBgColor border border-newTableBorder p-[12px] rounded-[8px] overflow-auto max-h-[40vh] whitespace-pre-wrap break-all">
         {typeof parsedMessage === 'string'
           ? parsedMessage
           : JSON.stringify(parsedMessage, null, 2)}
       </pre>
 
-      <div className="text-[13px] font-[600] mb-[6px] mt-[12px]">body</div>
-      <pre className="text-[12px] bg-sixth p-[12px] rounded overflow-auto max-h-[40vh] whitespace-pre-wrap break-all">
+      <div className="text-[13px] font-[600] mb-[6px] mt-[14px]">
+        {t('admin_error_body', 'Request body')}
+      </div>
+      <pre className="text-[12px] bg-newBgColor border border-newTableBorder p-[12px] rounded-[8px] overflow-auto max-h-[40vh] whitespace-pre-wrap break-all">
         {typeof parsedBody === 'string'
           ? parsedBody
           : JSON.stringify(parsedBody, null, 2)}
@@ -173,6 +200,7 @@ export const AdminErrorsComponent: FC = () => {
   const user = useUser();
   const modal = useModals();
   const toaster = useToaster();
+  const t = useT();
 
   const [page, setPage] = useState(0);
   const [limit, setLimit] = useState(20);
@@ -225,15 +253,18 @@ export const AdminErrorsComponent: FC = () => {
           2
         )
       );
-      toaster.show('Debug code copied to clipboard', 'success');
+      toaster.show(
+        t('admin_debug_copied', 'Debug info copied to clipboard'),
+        'success'
+      );
     },
-    [toaster]
+    [toaster, t]
   );
 
   if (!user?.isSuperAdmin) {
     return (
-      <div className="text-textColor p-[20px]">
-        You do not have access to this page.
+      <div className="text-newTextColor p-[20px]">
+        {t('admin_no_access', 'You do not have access to this page.')}
       </div>
     );
   }
@@ -241,26 +272,38 @@ export const AdminErrorsComponent: FC = () => {
   const totalPages = data ? Math.max(1, Math.ceil(data.total / limit)) : 1;
 
   return (
-    <div className="flex flex-col gap-[16px] text-textColor">
-      <div className="flex items-center justify-between">
-        <div className="text-[20px] font-[600]">Errors</div>
-        <div className="text-[13px] opacity-70">
-          {data ? `${data.total} total` : ''}
+    <div className="flex flex-col gap-[20px] text-newTextColor">
+      <div className="flex flex-wrap items-center justify-between gap-[8px]">
+        <h2 className="text-[20px] font-[600]">
+          {t('admin_errors_title', 'Publishing errors')}
+        </h2>
+        <div className="text-[13px] text-textItemBlur tabular-nums">
+          {data
+            ? `${data.total.toLocaleString()} ${t('admin_total', 'total')}`
+            : ''}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-[12px] items-end bg-newBgColorInner border border-newTableBorder rounded-[8px] p-[12px]">
+      <div className="flex flex-wrap gap-[12px] items-end bg-newBgColor border border-newTableBorder rounded-[10px] p-[16px]">
         <div className="flex flex-col gap-[6px]">
-          <div className="text-[12px] opacity-70">Platform</div>
+          <label
+            htmlFor="admin-errors-platform"
+            className="text-[12px] font-[500] text-textItemBlur"
+          >
+            {t('platform', 'Platform')}
+          </label>
           <select
+            id="admin-errors-platform"
             value={platform}
             onChange={(e) => {
               setPage(0);
               setPlatform(e.target.value);
             }}
-            className="bg-newBgColorInner h-[38px] border border-newTableBorder rounded-[8px] px-[10px] text-[14px] text-textColor min-w-[180px]"
+            className="bg-newBgColorInner h-[40px] border border-newTableBorder rounded-[8px] px-[12px] text-[14px] text-newTextColor min-w-[180px]"
           >
-            <option value="">All platforms</option>
+            <option value="">
+              {t('admin_all_platforms', 'All platforms')}
+            </option>
             {(platforms || []).map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -270,22 +313,33 @@ export const AdminErrorsComponent: FC = () => {
         </div>
 
         <div className="flex flex-col gap-[6px]">
-          <div className="text-[12px] opacity-70">Email contains</div>
+          <label
+            htmlFor="admin-errors-email"
+            className="text-[12px] font-[500] text-textItemBlur"
+          >
+            {t('admin_email_contains', 'Email contains')}
+          </label>
           <div className="flex gap-[8px]">
             <input
+              id="admin-errors-email"
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') onApplyEmail();
               }}
-              placeholder="user@example.com"
-              className="bg-newBgColorInner h-[38px] border border-newTableBorder rounded-[8px] px-[10px] text-[14px] text-textColor min-w-[240px]"
+              placeholder={t('admin_email_placeholder', 'user@example.com')}
+              className="bg-newBgColorInner h-[40px] border border-newTableBorder rounded-[8px] px-[12px] text-[14px] text-newTextColor placeholder:text-textItemBlur min-w-[240px] mobile:min-w-0 mobile:flex-1"
             />
-            <Button onClick={onApplyEmail}>Apply</Button>
+            <Button
+              className="rounded-[8px] text-[14px] font-[500]"
+              onClick={onApplyEmail}
+            >
+              {t('apply', 'Apply')}
+            </Button>
           </div>
         </div>
 
-        <label className="flex items-center gap-[6px] text-[13px] cursor-pointer h-[38px]">
+        <label className="flex items-center gap-[8px] text-[13px] text-newTextColor cursor-pointer h-[40px] px-[4px]">
           <input
             type="checkbox"
             checked={unknownFirst}
@@ -294,18 +348,24 @@ export const AdminErrorsComponent: FC = () => {
               setUnknownFirst(e.target.checked);
             }}
           />
-          Unknown Error first
+          {t('admin_unknown_first', 'Unknown errors first')}
         </label>
 
         <div className="flex flex-col gap-[6px]">
-          <div className="text-[12px] opacity-70">Per page</div>
+          <label
+            htmlFor="admin-errors-limit"
+            className="text-[12px] font-[500] text-textItemBlur"
+          >
+            {t('admin_per_page', 'Per page')}
+          </label>
           <select
+            id="admin-errors-limit"
             value={limit}
             onChange={(e) => {
               setPage(0);
               setLimit(parseInt(e.target.value, 10));
             }}
-            className="bg-newBgColorInner h-[38px] border border-newTableBorder rounded-[8px] px-[10px] text-[14px] text-textColor"
+            className="bg-newBgColorInner h-[40px] border border-newTableBorder rounded-[8px] px-[12px] text-[14px] text-newTextColor"
           >
             {[10, 20, 50, 100].map((n) => (
               <option key={n} value={n}>
@@ -315,95 +375,134 @@ export const AdminErrorsComponent: FC = () => {
           </select>
         </div>
 
-        <Button secondary onClick={onClear}>
-          Clear filters
-        </Button>
+        <button
+          type="button"
+          onClick={onClear}
+          className="h-[40px] px-[16px] rounded-[8px] bg-btnSimple text-btnText hover:bg-boxHover text-[14px] font-[500] transition-colors cursor-pointer"
+        >
+          {t('admin_clear_filters', 'Clear filters')}
+        </button>
       </div>
 
       {isLoading ? (
         <LoadingComponent />
       ) : error ? (
-        <div className="text-red-400">Failed to load errors.</div>
+        <div className="border border-newTableBorder rounded-[10px] bg-newBgColor p-[20px] text-[14px] text-red-500">
+          {t('admin_errors_load_failed', 'Could not load errors.')}
+        </div>
       ) : !data || data.items.length === 0 ? (
-        <div className="opacity-70">No errors found.</div>
+        <div className="border border-newTableBorder rounded-[10px] bg-newBgColor p-[24px] text-center text-[14px] text-textItemBlur">
+          {t('admin_no_errors_found', 'No errors found.')}
+        </div>
       ) : (
-        <div className="border border-newTableBorder rounded-[8px] overflow-hidden">
-          <div className="grid grid-cols-[170px_120px_220px_1fr_220px] gap-[12px] px-[12px] py-[10px] bg-newBgColorInner text-[12px] uppercase opacity-70 border-b border-newTableBorder">
-            <div>Created</div>
-            <div>Platform</div>
-            <div>User / Org</div>
-            <div>Message</div>
-            <div className="text-right">Actions</div>
-          </div>
-          {data.items.map((row) => {
-            const isUnknown = (row.message || '').includes('Unknown Error');
-            const emails =
-              row.organization?.users
-                ?.map((u) => u.user?.email)
-                .filter(Boolean)
-                .join(', ') || '—';
-            const preview =
-              (row.message || '').length > 280
-                ? row.message.slice(0, 280) + '…'
-                : row.message;
-            return (
-              <div
-                key={row.id}
-                className="grid grid-cols-[170px_120px_220px_1fr_220px] gap-[12px] px-[12px] py-[10px] text-[13px] border-b border-newTableBorder last:border-b-0 items-start"
-              >
-                <div className="opacity-90">
-                  {new Date(row.createdAt).toLocaleString()}
-                </div>
-                <div>
-                  <span
-                    className={
-                      isUnknown
-                        ? 'text-red-400 font-[600]'
-                        : 'opacity-90'
-                    }
+        <div className="border border-newTableBorder rounded-[10px] overflow-x-auto bg-newBgColorInner">
+          <table className="w-full min-w-[780px] text-[13px] border-collapse">
+            <thead>
+              <tr className="bg-newTableHeader text-newTableText text-[12px] font-[600] border-b border-newTableBorder">
+                <th className="text-start font-[600] px-[14px] py-[10px] w-[170px]">
+                  {t('admin_created', 'Created')}
+                </th>
+                <th className="text-start font-[600] px-[14px] py-[10px] w-[120px]">
+                  {t('platform', 'Platform')}
+                </th>
+                <th className="text-start font-[600] px-[14px] py-[10px] w-[220px]">
+                  {t('admin_user_org', 'User and workspace')}
+                </th>
+                <th className="text-start font-[600] px-[14px] py-[10px]">
+                  {t('admin_error_message', 'Message')}
+                </th>
+                <th className="text-end font-[600] px-[14px] py-[10px] w-[160px]">
+                  {t('actions', 'Actions')}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((row) => {
+                const isUnknown = (row.message || '').includes('Unknown Error');
+                const emails =
+                  row.organization?.users
+                    ?.map((u) => u.user?.email)
+                    .filter(Boolean)
+                    .join(', ') || '—';
+                const preview =
+                  (row.message || '').length > 280
+                    ? row.message.slice(0, 280) + '…'
+                    : row.message;
+                return (
+                  <tr
+                    key={row.id}
+                    className="border-b border-newTableBorder last:border-b-0 hover:bg-boxHover transition-colors align-top"
                   >
-                    {row.platform}
-                  </span>
-                </div>
-                <div className="break-all">
-                  <div>{emails}</div>
-                  <div className="opacity-60 text-[12px]">
-                    {row.organization?.name}
-                  </div>
-                </div>
-                <div className="break-all whitespace-pre-wrap font-mono text-[12px] opacity-90">
-                  {preview}
-                </div>
-                <div className="flex gap-[8px] justify-end">
-                  <Button secondary onClick={() => openDetails(row)}>
-                    View
-                  </Button>
-                  <Button onClick={() => copyRow(row)}>Copy</Button>
-                </div>
-              </div>
-            );
-          })}
+                    <td className="px-[14px] py-[12px] text-newTextColor whitespace-nowrap tabular-nums">
+                      {new Date(row.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-[14px] py-[12px]">
+                      <span
+                        className={
+                          isUnknown
+                            ? 'text-red-500 font-[600] capitalize'
+                            : 'text-newTextColor font-[500] capitalize'
+                        }
+                      >
+                        {row.platform}
+                      </span>
+                    </td>
+                    <td className="px-[14px] py-[12px] break-all">
+                      <div className="text-newTextColor">{emails}</div>
+                      <div className="text-textItemBlur text-[12px]">
+                        {row.organization?.name}
+                      </div>
+                    </td>
+                    <td className="px-[14px] py-[12px] break-all whitespace-pre-wrap font-mono text-[12px] text-newTextColor">
+                      {preview}
+                    </td>
+                    <td className="px-[14px] py-[12px]">
+                      <div className="flex gap-[8px] justify-end">
+                        <button
+                          type="button"
+                          onClick={() => openDetails(row)}
+                          className="h-[32px] px-[12px] rounded-[6px] bg-btnSimple text-btnText hover:bg-boxFocused hover:text-textItemFocused text-[13px] font-[500] transition-colors cursor-pointer"
+                        >
+                          {t('admin_view', 'View')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyRow(row)}
+                          className="h-[32px] px-[12px] rounded-[6px] bg-btnSimple text-btnText hover:bg-boxFocused hover:text-textItemFocused text-[13px] font-[500] transition-colors cursor-pointer"
+                        >
+                          {t('copy', 'Copy')}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 
-      <div className="flex items-center justify-between">
-        <div className="text-[13px] opacity-70">
-          Page {page + 1} of {totalPages}
+      <div className="flex items-center justify-between gap-[12px]">
+        <div className="text-[13px] text-textItemBlur tabular-nums">
+          {t('page', 'Page')} {page + 1} {t('of', 'of')} {totalPages}
         </div>
         <div className="flex gap-[8px]">
-          <Button
-            secondary
+          <button
+            type="button"
             disabled={page === 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
+            className="h-[36px] px-[14px] rounded-[8px] border border-newTableBorder bg-newBgColorInner text-newTextColor hover:bg-boxHover disabled:opacity-40 disabled:pointer-events-none text-[13px] font-[500] transition-colors cursor-pointer"
           >
-            Previous
-          </Button>
-          <Button
+            {t('previous', 'Previous')}
+          </button>
+          <button
+            type="button"
             disabled={!data?.hasMore}
             onClick={() => setPage((p) => p + 1)}
+            className="h-[36px] px-[14px] rounded-[8px] border border-newTableBorder bg-newBgColorInner text-newTextColor hover:bg-boxHover disabled:opacity-40 disabled:pointer-events-none text-[13px] font-[500] transition-colors cursor-pointer"
           >
-            Next
-          </Button>
+            {t('next', 'Next')}
+          </button>
         </div>
       </div>
     </div>

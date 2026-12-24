@@ -695,11 +695,13 @@ export const LaunchesComponent = () => {
               'bg-newBgColorInner p-[20px] flex flex-col gap-[15px] transition-all absolute start-0 top-0 w-full h-full mobile:static mobile:h-auto mobile:max-h-[80vh] mobile:pb-[80px] overflow-x-hidden overflow-y-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor'
             )}
           >
-            <div className="flex items-center">
-              <h2 className="group-[.sidebar]:hidden flex-1 text-[20px] font-[500]">
-                {t('channels')}
+            <div className="flex items-center gap-[8px]">
+              <h2 className="group-[.sidebar]:hidden flex-1 text-[18px] font-[600] text-newTextColor">
+                {t('channels', 'Channels')}
               </h2>
-              <div
+              <button
+                type="button"
+                aria-label={t('close_channels', 'Close channels')}
                 onClick={() => setChannelsOpen(false)}
                 className="hidden mobile:flex text-btnText bg-btnSimple rounded-[6px] w-[28px] h-[28px] items-center justify-center cursor-pointer select-none"
               >
@@ -717,8 +719,14 @@ export const LaunchesComponent = () => {
                     strokeLinecap="round"
                   />
                 </svg>
-              </div>
-              <div
+              </button>
+              <button
+                type="button"
+                aria-label={
+                  collapseMenu === '1'
+                    ? t('expand_channels', 'Expand channels')
+                    : t('collapse_channels', 'Collapse channels')
+                }
                 onClick={() =>
                   setCollapseMenu(collapseMenu === '1' ? '0' : '1')
                 }
@@ -739,36 +747,41 @@ export const LaunchesComponent = () => {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </div>
+              </button>
             </div>
-            <div className="flex flex-col gap-[8px] group-[.sidebar]:mx-auto group-[.sidebar]:w-[44px]">
-              <AddProviderButton update={() => update(true)} />
-              <div className="flex gap-[8px] group-[.sidebar]:flex-col mobile:hidden">
-                {sortedIntegrations?.length > 0 && <NewPost />}
-                {sortedIntegrations?.length > 0 &&
-                  user?.tier?.ai &&
-                  billingEnabled && <GeneratorComponent />}
+            {(sortedIntegrations.length > 0 ||
+              (collapseMenu === '1' && !channelsOpen)) && (
+              <div className="flex flex-col gap-[8px] group-[.sidebar]:mx-auto group-[.sidebar]:w-[44px]">
+                {sortedIntegrations?.length > 0 && (
+                  <div className="flex gap-[8px] group-[.sidebar]:flex-col mobile:hidden [&_button]:font-[600]">
+                    <NewPost />
+                    {user?.tier?.ai && billingEnabled && (
+                      <GeneratorComponent />
+                    )}
+                  </div>
+                )}
+                <AddProviderButton update={() => update(true)} />
               </div>
-            </div>
+            )}
             <div className="gap-[32px] flex flex-col select-none flex-1">
               {sortedIntegrations.length === 0 &&
                 (collapseMenu === '0' || channelsOpen) && (
-                  <div className="flex-1 max-h-[500px] justify-center items-center flex">
-                    <div className="flex flex-col gap-[12px] text-center">
-                      <img
-                        src={
-                          mode === 'dark'
-                            ? '/no-channels.svg'
-                            : '/no-channels-colors.svg'
-                        }
-                        alt="No channels"
-                        className="mx-auto min-w-[100%]"
-                      />
-                      <div className="font-[600] text-[20px]">
-                        {t('no_channels', 'No channels yet')}
+                  <div className="flex-1 flex flex-col justify-center">
+                    <div className="flex flex-col gap-[12px] p-[16px] rounded-[12px] bg-newBgColor border border-newTableBorder text-start">
+                      <div className="font-[600] text-[16px] text-newTextColor">
+                        {t(
+                          'connect_first_account_title',
+                          'Connect your first account'
+                        )}
                       </div>
-                      <div className="text-[14px]">
-                        {t('connect_your_accounts')}
+                      <p className="text-[13px] leading-[1.5] text-textItemBlur">
+                        {t(
+                          'connect_first_account_description',
+                          'Link a social media account to start planning and scheduling posts in one place.'
+                        )}
+                      </p>
+                      <div className="pt-[4px] [&>div>button:first-child]:bg-btnPrimary [&>div>button:first-child]:text-white [&>div>button:first-child]:font-[600]">
+                        <AddProviderButton update={() => update(true)} />
                       </div>
                     </div>
                   </div>
@@ -828,7 +841,7 @@ export const LaunchesComponent = () => {
                 {user?.tier?.ai && billingEnabled && <GeneratorComponent />}
               </>
             ) : (
-              <div className="flex-1">
+              <div className="flex-1 [&>div>button:first-child]:bg-btnPrimary [&>div>button:first-child]:text-white [&>div>button:first-child]:font-[600]">
                 <AddProviderButton update={() => update(true)} />
               </div>
             )}

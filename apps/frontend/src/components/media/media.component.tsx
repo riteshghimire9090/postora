@@ -476,20 +476,21 @@ export const MediaBox: FC<{
       <div className="flex flex-col flex-1">
         <div
           className={clsx(
-            'flex items-center gap-[12px] mobile:flex-wrap',
+            'flex items-center justify-between gap-[12px] pb-[12px] border-b border-newTableBorder mobile:flex-wrap',
             !isLoading &&
               !data?.results?.length &&
               !debouncedSearch &&
               'hidden'
           )}
         >
-          <div className="flex-1 mobile:basis-full">
+          <div className="flex-1 max-w-[380px] mobile:max-w-none mobile:basis-full">
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
+              aria-label={t('search_media_by_name', 'Search by file name')}
               placeholder={t('search_media_by_name', 'Search by file name')}
-              className="w-full h-[44px] px-[14px] rounded-[8px] bg-newBgColorInner border border-newColColor text-[14px] outline-none focus:border-[#0f7285]"
+              className="w-full h-[40px] px-[14px] rounded-[8px] bg-newBgColor border border-newTableBorder text-[14px] text-newTextColor placeholder:text-textItemBlur outline-none focus:border-btnPrimary transition-colors"
             />
           </div>
           <input
@@ -499,26 +500,34 @@ export const MediaBox: FC<{
             className="hidden"
             multiple={true}
           />
-          <div className={clsx('flex gap-[8px]', !standalone && 'mobile:hidden')}>
+          <div
+            className={clsx(
+              'flex items-center gap-[8px] [&_button]:h-[40px] [&_button]:text-[14px] [&_button]:font-[500]',
+              standalone &&
+                '[&>button:first-child]:bg-btnPrimary [&>button:first-child]:text-white [&>button:first-child]:font-[600]',
+              !standalone && 'mobile:hidden'
+            )}
+          >
             {btn}
             <ThirdPartyMediaLibrary onImported={() => mutate()} />
           </div>
           {!standalone && !!data?.results?.length && (
-            <div className="hidden mobile:block basis-full text-[14px] font-[600]">
+            <div className="hidden mobile:block basis-full text-[13px] text-textItemBlur">
               {t(
-                'select_or_upload_pictures_max_1gb',
-                'Select or upload pictures (maximum 1 GB per upload).'
+                'media_select_or_upload_hint',
+                'Choose files below or upload new ones (up to 1 GB at a time).'
               )}
             </div>
           )}
           {!!selected.length && (
-            <div
+            <button
+              type="button"
               onClick={deleteSelected}
-              className="hidden mobile:flex basis-full justify-center items-center gap-[8px] h-[24px] text-[15px] font-[600] text-[#FF3F3F] cursor-pointer select-none"
+              className="hidden mobile:flex basis-full justify-center items-center gap-[8px] h-[36px] text-[14px] font-[600] text-red-500 cursor-pointer select-none"
             >
               <TrashIcon size={18} />
-              {t('delete_selected', 'Delete Selected')} ({selected.length})
-            </div>
+              {t('delete_selected_items', 'Delete selected')} ({selected.length})
+            </button>
           )}
         </div>
         <div
@@ -548,7 +557,7 @@ export const MediaBox: FC<{
             'flex-1 relative',
             !isLoading &&
               !data?.results?.length &&
-              'bg-newTextColor/[0.02] rounded-[12px]'
+              'min-h-[320px] bg-newBgColor border border-dashed border-newTableBorder rounded-[12px]'
           )}
         >
           <div
@@ -556,38 +565,42 @@ export const MediaBox: FC<{
               'absolute -left-[3px] -top-[3px] withp3 h-full overflow-x-hidden overflow-y-auto scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner mobile:-left-[6px] mobile:-top-[6px] mobile:!w-[calc(100%+12px)] mobile:!h-[calc(100%+12px)]',
               !isLoading &&
                 !data?.results?.length &&
-                'flex justify-center items-center gap-[20px] flex-col'
+                'flex justify-center items-center gap-[12px] flex-col p-[24px] text-center'
             )}
           >
             {!isLoading && !data?.results?.length && (
               <>
                 <NoMediaIcon />
-                <div className="text-[20px] font-[600]">
+                <div className="text-[18px] font-[600] text-newTextColor">
+                  {debouncedSearch
+                    ? t('no_media_match_search', 'No files match your search')
+                    : t('media_empty_title', 'Your media library is empty')}
+                </div>
+                <p className="max-w-[380px] text-[14px] leading-[1.5] text-textItemBlur">
                   {debouncedSearch
                     ? t(
-                        'no_media_match_search',
-                        'No media matches your search'
+                        'media_search_empty_description',
+                        'Try a different file name or clear your search to see everything.'
                       )
                     : t(
-                        'you_dont_have_any_media_yet',
-                        "You don't have any media yet"
+                        'media_empty_description',
+                        'Upload photos or videos here, or drag and drop files into this box (up to 1 GB at a time).'
                       )}
-                </div>
-                <div className="whitespace-pre-line text-newTextColor/[0.6] text-center">
-                  {t(
-                    'select_or_upload_pictures_max_1gb',
-                    'Select or upload pictures (maximum 1 GB per upload).'
-                  )}{' '}
-                  {'\n'}
-                  {t(
-                    'you_can_drag_drop_pictures',
-                    'You can also drag & drop pictures.'
-                  )}
-                </div>
-                <div className="forceChange flex gap-[8px] mobile:w-full mobile:max-w-[300px] mobile:child:flex-1">
-                  {btn}
-                  <ThirdPartyMediaLibrary onImported={() => mutate()} />
-                </div>
+                </p>
+                {debouncedSearch ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    className="mt-[4px] cursor-pointer bg-btnSimple text-btnText hover:bg-boxHover h-[40px] px-[18px] rounded-[8px] text-[14px] font-[500] transition-colors"
+                  >
+                    {t('clear_search', 'Clear search')}
+                  </button>
+                ) : (
+                  <div className="flex flex-wrap justify-center gap-[8px] pt-[4px] mobile:w-full mobile:max-w-[300px] mobile:child:flex-1 [&_button]:h-[40px] [&_button]:text-[14px] [&_button]:font-[500] [&>button:first-child]:bg-btnPrimary [&>button:first-child]:text-white [&>button:first-child]:font-[600]">
+                    {btn}
+                    <ThirdPartyMediaLibrary onImported={() => mutate()} />
+                  </div>
+                )}
               </>
             )}
             {isLoading && (

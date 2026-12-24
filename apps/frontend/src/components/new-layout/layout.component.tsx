@@ -44,9 +44,11 @@ import { FirstBillingComponent } from '@gitroom/frontend/components/billing/firs
 import { TrialTracker } from '@gitroom/frontend/components/layout/gtm.component';
 import { setSentryUser } from '@gitroom/react/sentry/initialize.sentry.client';
 import { setUserTimezone } from '@gitroom/frontend/components/layout/set.timezone';
+import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
 export const LayoutComponent = ({ children }: { children: ReactNode }) => {
   const fetch = useFetch();
+  const t = useT();
 
   const { backendUrl, billingEnabled, isGeneral } = useVariables();
 
@@ -142,11 +144,12 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                     </div>
                     <div className="flex-1 min-w-0 bg-newBgLineColor rounded-[12px] overflow-hidden flex flex-col gap-[1px] blurMe">
                       {/* relative: the notifications popup spans this bar on phones */}
-                      <div className="relative flex bg-newBgColorInner h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
+                      <div className="relative flex bg-newBgColorInner h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
                         <button
-                          className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
+                          type="button"
+                          className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused transition-colors"
                           onClick={() => setMenuOpen(true)}
-                          aria-label="Open menu"
+                          aria-label={t('open_menu', 'Open menu')}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -163,32 +166,29 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             />
                           </svg>
                         </button>
-                        <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0">
+                        <div className="text-[20px] mobile:text-[18px] font-[600] text-newTextColor flex flex-1 min-w-0">
                           <Title />
                         </div>
-                        <div className="flex gap-[20px] mobile:gap-[14px] mobile:items-center text-textItemBlur">
+                        <div className="flex items-center gap-[6px] mobile:gap-[4px] text-textItemBlur">
                           <StreakComponent />
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           <OrganizationSelector />
-                          <div className="hover:text-newTextColor">
-                            <ModeComponent />
-                          </div>
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
+                          <ModeComponent />
                           <LanguageComponent />
-                          <div className="contents mobile:hidden">
+                          <div className="flex items-center mobile:hidden empty:hidden">
                             <ChromeExtensionComponent />
                           </div>
-                          <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
-                          <div className="contents mobile:hidden">
+                          <div className="flex items-center mobile:hidden empty:hidden [&_button]:flex [&_button]:items-center [&_button]:justify-center [&_button]:w-[36px] [&_button]:h-[36px] [&_button]:rounded-[8px] [&_button]:hover:bg-boxHover [&_button]:transition-colors">
                             <AttachToFeedbackIcon />
                           </div>
                           <NotificationComponent />
+                          <div className="w-[1px] h-[20px] bg-blockSeparator mx-[4px] mobile:hidden" />
                           <a
-                            className="text-[12px] underline hover:text-newTextColor"
+                            className="text-[12px] text-textItemBlur underline underline-offset-2 hover:text-newTextColor px-[6px] py-[4px] rounded-[6px] whitespace-nowrap transition-colors"
                             href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.2"
                             target="_blank"
+                            rel="noopener noreferrer"
                           >
-                            Source
+                            {t('source', 'Source')}
                           </a>
                         </div>
                       </div>

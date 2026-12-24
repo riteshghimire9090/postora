@@ -133,24 +133,29 @@ export const LanguageComponent = () => {
     });
   };
   return (
-    <div
+    <button
+      type="button"
       onClick={openModal}
-      className="rounded-full overflow-hidden h-[22px] w-[22px] relative cursor-pointer"
+      aria-label={t('change_language', 'Change language')}
+      title={t('change_language', 'Change language')}
+      className="flex items-center justify-center w-[36px] h-[36px] rounded-[8px] hover:bg-boxHover transition-colors cursor-pointer"
     >
-      <ReactCountryFlag
-        countryCode={getCountryCodeForFlag(currentLanguage)}
-        svg
-        style={{
-          width: '22px',
-          height: '22px',
-          position: 'absolute',
-          left: '50%',
-          top: '50%',
-          transform: 'translate(-50%, -50%)',
-          objectFit: 'cover',
-        }}
-        title={currentLanguage}
-      />
-    </div>
+      <span className="rounded-full overflow-hidden h-[20px] w-[20px] relative block">
+        <ReactCountryFlag
+          countryCode={getCountryCodeForFlag(currentLanguage)}
+          svg
+          style={{
+            width: '20px',
+            height: '20px',
+            position: 'absolute',
+            left: '50%',
+            top: '50%',
+            transform: 'translate(-50%, -50%)',
+            objectFit: 'cover',
+          }}
+          title={currentLanguage}
+        />
+      </span>
+    </button>
   );
 };

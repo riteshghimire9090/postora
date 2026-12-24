@@ -29,7 +29,6 @@ import { Sets } from '@gitroom/frontend/components/sets/sets';
 import { SignaturesComponent } from '@gitroom/frontend/components/settings/signatures.component';
 import { Autopost } from '@gitroom/frontend/components/autopost/autopost';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import { GlobalSettings } from '@gitroom/frontend/components/settings/global.settings';
 import { AppsComponent } from '@gitroom/frontend/components/settings/apps.component';
 import { ThirdPartyComponent } from '@gitroom/frontend/components/third-parties/third-party.component';
@@ -84,39 +83,77 @@ export const SettingsPopup: FC<{
   }, []);
 
   const t = useT();
-  const list = useMemo(() => {
-    const arr = [];
-    arr.push({ tab: 'global_settings', label: t('global_settings', 'Global Settings') });
-    // Populate tabs based on user permissions
+  const sections = useMemo(() => {
+    const workspace: { tab: string; label: string }[] = [
+      { tab: 'global_settings', label: t('settings_general', 'General') },
+    ];
+    if (user?.tier?.team_members && isGeneral && user?.role !== 'USER') {
+      workspace.push({ tab: 'teams', label: t('settings_team', 'Team') });
+    }
+
+    const publishing: { tab: string; label: string }[] = [];
+    if (user?.tier.current !== 'FREE') {
+      publishing.push({
+        tab: 'sets',
+        label: t('settings_post_templates', 'Post templates'),
+      });
+    }
+    if (user?.tier.current !== 'FREE') {
+      publishing.push({
+        tab: 'signatures',
+        label: t('signatures', 'Signatures'),
+      });
+    }
+    if (user?.tier?.autoPost) {
+      publishing.push({
+        tab: 'autopost',
+        label: t('settings_auto_post_rss', 'Auto-post from RSS'),
+      });
+    }
+    publishing.push({
+      tab: 'plugs',
+      label: t('settings_auto_plugs', 'Auto-plugs'),
+    });
+
+    const connections: { tab: string; label: string }[] = [
+      { tab: 'integrations', label: t('integrations', 'Integrations') },
+      { tab: 'apps', label: t('settings_apps', 'Apps') },
+    ];
+    if (user?.tier?.webhooks) {
+      connections.push({ tab: 'webhooks', label: t('webhooks', 'Webhooks') });
+    }
     if (
       user?.tier?.public_api &&
       isGeneral &&
       showLogout &&
       user?.role !== 'USER'
     ) {
-      arr.push({ tab: 'agents', label: t('agents_dev', 'Agents / Dev') });
+      connections.push({
+        tab: 'agents',
+        label: t('settings_api_and_agents', 'API and agents'),
+      });
     }
-    if (user?.tier?.team_members && isGeneral && user?.role !== 'USER') {
-      arr.push({ tab: 'teams', label: t('teams', 'Teams') });
-    }
-    if (user?.tier?.webhooks) {
-      arr.push({ tab: 'webhooks', label: t('webhooks_1', 'Webhooks') });
-    }
-    if (user?.tier?.autoPost) {
-      arr.push({ tab: 'autopost', label: t('auto_post', 'Auto Post') });
-    }
-    if (user?.tier.current !== 'FREE') {
-      arr.push({ tab: 'sets', label: t('sets', 'Sets') });
-    }
-    if (user?.tier.current !== 'FREE') {
-      arr.push({ tab: 'signatures', label: t('signatures', 'Signatures') });
-    }
-    arr.push({ tab: 'integrations', label: t('integrations', 'Integrations') });
-    arr.push({ tab: 'plugs', label: t('plugs', 'Plugs') });
-    arr.push({ tab: 'apps', label: t('apps', 'Apps') });
 
-    return arr;
+    return [
+      {
+        title: t('settings_group_workspace', 'Workspace'),
+        items: workspace,
+      },
+      {
+        title: t('settings_group_publishing', 'Publishing'),
+        items: publishing,
+      },
+      {
+        title: t('settings_group_connections', 'Connections'),
+        items: connections,
+      },
+    ].filter((group) => group.items.length > 0);
   }, [user, isGeneral, showLogout, t]);
+
+  const list = useMemo(
+    () => sections.flatMap((section) => section.items),
+    [sections]
+  );
 
   const [tab, setTab] = useState(() => {
     const requested = url.get('tab');
@@ -131,46 +168,53 @@ export const SettingsPopup: FC<{
 
   return (
     <>
-      <div className="bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col transition-all w-[260px] mobile:w-full">
-        <div className="flex flex-1 flex-col gap-[15px] mobile:flex-row mobile:gap-[8px] mobile:overflow-x-auto mobile:pb-[6px] scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
-          {list.map(({ tab: tabKey, label }) => (
+      <nav
+        aria-label={t('settings_navigation', 'Settings sections')}
+        className="bg-newBgColorInner p-[20px] mobile:p-[12px] flex flex-col gap-[20px] mobile:gap-[12px] transition-all w-[260px] shrink-0 mobile:w-full"
+      >
+        <div className="flex flex-1 flex-col gap-[20px] mobile:flex-row mobile:gap-[6px] mobile:overflow-x-auto mobile:pb-[4px] scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
+          {sections.map((section) => (
             <div
-              key={tabKey}
-              className={clsx(
-                'cursor-pointer flex items-center gap-[12px] group/profile hover:bg-boxHover rounded-e-[8px] mobile:shrink-0 mobile:whitespace-nowrap mobile:rounded-[8px] mobile:px-[12px] mobile:py-[8px]',
-                tabKey === tab && 'bg-boxHover'
-              )}
-              onClick={() => setTab(tabKey)}
+              key={section.title}
+              className="flex flex-col gap-[4px] mobile:contents"
             >
-              <div
-                className={clsx(
-                  'h-full w-[4px] rounded-s-[3px] opacity-0 group-hover/profile:opacity-100 transition-opacity mobile:hidden',
-                  tabKey === tab && 'opacity-100'
-                )}
-              >
-                <SVGLine />
+              <div className="px-[12px] pb-[2px] text-[12px] font-[600] text-textItemBlur mobile:hidden">
+                {section.title}
               </div>
-              {label}
+              {section.items.map(({ tab: tabKey, label }) => (
+                <button
+                  key={tabKey}
+                  type="button"
+                  aria-current={tabKey === tab ? 'page' : undefined}
+                  className={clsx(
+                    'cursor-pointer flex items-center h-[40px] px-[12px] rounded-[8px] text-[14px] text-start transition-colors mobile:shrink-0 mobile:whitespace-nowrap mobile:h-[36px]',
+                    tabKey === tab
+                      ? 'bg-boxFocused text-textItemFocused font-[600]'
+                      : 'text-textItemBlur hover:bg-boxHover hover:text-newTextColor font-[500]'
+                  )}
+                  onClick={() => setTab(tabKey)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           ))}
         </div>
-        <div>
-          {showLogout && (
-            <div className="mt-4 mobile:mt-[8px]">
-              <LogoutComponent />
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] mobile:p-[12px] gap-[12px]">
+        {showLogout && (
+          <div className="pt-[16px] border-t border-newTableBorder px-[12px] mobile:pt-[10px] mobile:px-[4px]">
+            <LogoutComponent />
+          </div>
+        )}
+      </nav>
+      <div className="bg-newBgColorInner flex-1 min-w-0 flex flex-col p-[28px] mobile:p-[16px] gap-[16px]">
         <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(submit)}>
+          <form onSubmit={form.handleSubmit(submit)} className="w-full max-w-[960px]">
             {!!getRef && (
               <button type="submit" className="hidden" ref={getRef}></button>
             )}
             <div
               className={clsx(
-                'w-full mx-auto gap-[24px] flex flex-col relative',
+                'w-full gap-[24px] flex flex-col relative',
                 !getRef && 'rounded-[4px]'
               )}
             >
@@ -256,6 +300,7 @@ export const SettingsPopup: FC<{
 export const SettingsComponent = () => {
   const settings = useModals();
   const user = useUser();
+  const t = useT();
   const openModal = useCallback(() => {
     if (user?.tier.current !== 'FREE') {
       return;
@@ -274,7 +319,11 @@ export const SettingsComponent = () => {
     });
   }, [user]);
   return (
-    <Link href="/settings" onClick={openModal}>
+    <Link
+      href="/settings"
+      onClick={openModal}
+      aria-label={t('settings', 'Settings')}
+    >
       <svg
         width="40"
         height="40"
