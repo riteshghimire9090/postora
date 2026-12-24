@@ -6,7 +6,21 @@ import { SaveMediaInformationDto } from '@gitroom/nestjs-libraries/dtos/media/sa
 export class MediaRepository {
   constructor(private _media: PrismaRepository<'media'>) {}
 
-  saveFile(org: string, fileName: string, filePath: string, originalName?: string) {
+  async usedBytes(org: string) {
+    const { _sum } = await this._media.model.media.aggregate({
+      where: { organizationId: org },
+      _sum: { fileSize: true },
+    });
+    return _sum.fileSize || 0;
+  }
+
+  saveFile(
+    org: string,
+    fileName: string,
+    filePath: string,
+    originalName?: string,
+    fileSize = 0
+  ) {
     return this._media.model.media.create({
       data: {
         organization: {
@@ -17,6 +31,7 @@ export class MediaRepository {
         name: fileName,
         path: filePath,
         originalName: originalName || null,
+        fileSize,
       },
       select: {
         id: true,

@@ -489,7 +489,7 @@ export const ContinueIntegration: FC<{
             <h1 className="text-[24px] leading-[32px] font-semibold text-center">
               {t(
                 'connect_confirm_title',
-                'Connect your {{platform}} to the Postiz workspace "{{workspace}}"?',
+                'Connect your {{platform}} to the Postora workspace "{{workspace}}"?',
                 values
               )}
             </h1>

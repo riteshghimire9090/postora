@@ -183,6 +183,13 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             <AttachToFeedbackIcon />
                           </div>
                           <NotificationComponent />
+                          <a
+                            className="text-[12px] underline hover:text-newTextColor"
+                            href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.1"
+                            target="_blank"
+                          >
+                            Source
+                          </a>
                         </div>
                       </div>
                       <div className="flex flex-1 min-w-0 gap-[1px] mobile:flex-col">

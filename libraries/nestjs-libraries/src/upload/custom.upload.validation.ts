@@ -21,7 +21,7 @@ export function getMaxSize(mimeType: string): number {
   if (mimeType.startsWith('image/')) {
     return 10 * 1024 * 1024; // 10 MB
   } else if (mimeType.startsWith('video/')) {
-    return 1024 * 1024 * 1024; // 1 GB
+    return 95 * 1024 * 1024; // 95 MB, below Cloudflare's 100 MB request limit
   } else {
     throw new BadRequestException('Unsupported file type.');
   }

@@ -18,7 +18,8 @@ import { TypedSearchAttributes } from '@temporalio/common';
 import { organizationId } from '@gitroom/nestjs-libraries/temporal/temporal.search.attribute';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { MediaProcessorJob } from '@gitroom/nestjs-libraries/upload/media.processor.interface';
-import { extname } from 'path';
+import { extname, join } from 'path';
+import { statSync } from 'fs';
 import { randomBytes } from 'crypto';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { getSsrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
@@ -80,6 +81,16 @@ const USABLE_AS_IS = new Set([
   '.webp',
   '.gif',
 ]);
+
+// size on disk of a file kept in local storage, 0 for any other storage
+export const localFileSize = (url: string) => {
+  const prefix = `${process.env.FRONTEND_URL}/uploads/`;
+  if (process.env.STORAGE_PROVIDER !== 'local' || !url.startsWith(prefix)) {
+    return 0;
+  }
+  return statSync(join(process.env.UPLOAD_DIRECTORY!, url.slice(prefix.length)))
+    .size;
+};
 
 @Injectable()
 export class MediaService {
@@ -173,17 +184,28 @@ export class MediaService {
       : this.saveFile(org, uploaded.originalname, uploaded.path);
   }
 
-  saveFile(
+  async saveFile(
     org: string,
     fileName: string,
     filePath: string,
     originalName?: string
   ) {
+    const fileSize = localFileSize(filePath);
+    const quota = Number(process.env.MEDIA_QUOTA_MB || 0) * 1024 * 1024;
+    // shortcut: two uploads at the same moment can both pass, add a lock if quotas are ever billed
+    if (
+      quota &&
+      (await this._mediaRepository.usedBytes(org)) + fileSize > quota
+    ) {
+      await this.storage.removeFile(filePath);
+      throw new BadRequestException('Your workspace storage is full.');
+    }
     return this._mediaRepository.saveFile(
       org,
       fileName,
       filePath,
-      originalName
+      originalName,
+      fileSize
     );
   }
 

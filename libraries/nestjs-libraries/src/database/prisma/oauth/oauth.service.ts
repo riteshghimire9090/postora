@@ -22,11 +22,11 @@ const enableOidcEmailClaims = () => Boolean(openAiOAuthClientId());
 const hubspotOAuthClientId = () =>
   process.env.HUBSPOT_OAUTH_CLIENT_ID?.trim();
 
-// Postiz access tokens never expire, but OAuth clients want an expires_in: ten
+// Postora access tokens never expire, but OAuth clients want an expires_in: ten
 // years (a hundred would not fit in a 32-bit integer)
 const staticAppTokenExpiresIn = 10 * 365 * 24 * 60 * 60;
 
-// The HubSpot app itself (HubSpot project > app > Auth tab), not the Postiz
+// The HubSpot app itself (HubSpot project > app > Auth tab), not the Postora
 // app above: its redirect URL finishes the install, see completeHubspotInstall
 const hubspotAppClientId = () => process.env.HUBSPOT_APP_CLIENT_ID?.trim();
 const hubspotAppClientSecret = () =>
@@ -326,7 +326,7 @@ export class OAuthService {
   // Only MCP connections can be relayed to an instance: dynamically registered
   // clients (registration is only advertised to MCP clients), the ChatGPT app,
   // or a client asking for one of the /mcp-oauth resources (RFC 8707). Apps
-  // that use Postiz OAuth for the public API never get the option, a relayed
+  // that use Postora OAuth for the public API never get the option, a relayed
   // token doesn't work there
   allowsSelfHosted(
     app: Pick<OAuthApp, 'clientId' | 'dynamic'>,
@@ -687,7 +687,7 @@ export class OAuthService {
 
   // Static apps (Settings > Developers) get a refresh token and an expiry:
   // HubSpot refuses a token response without a refresh token, and clients
-  // that find no expires_in treat the token as short-lived. Postiz access
+  // that find no expires_in treat the token as short-lived. Postora access
   // tokens never expire, so the refresh token is the access token itself:
   // refreshing hands it back unchanged, and it stops working exactly when the
   // access token does. Dynamic clients get neither field
@@ -756,7 +756,7 @@ export class OAuthService {
   }
 
   // HubSpot only counts an install of the HubSpot app once its code is
-  // exchanged. Postiz makes no HubSpot API calls, so the tokens are not kept
+  // exchanged. Postora makes no HubSpot API calls, so the tokens are not kept
   async completeHubspotInstall(code: string) {
     const clientId = hubspotAppClientId();
     const clientSecret = hubspotAppClientSecret();
@@ -781,7 +781,7 @@ export class OAuthService {
     } catch (err) {
       // timeout or network failure, fetch rejects instead of answering
       throw new HttpException(
-        'Could not reach HubSpot to finish installing Postiz, please try again',
+        'Could not reach HubSpot to finish installing Postora, please try again',
         HttpStatus.BAD_GATEWAY,
         { cause: err }
       );
@@ -790,7 +790,7 @@ export class OAuthService {
     if (!response.ok) {
       const value = await response.json().catch(() => null);
       throw new HttpException(
-        `Could not finish installing Postiz in HubSpot${
+        `Could not finish installing Postora in HubSpot${
           value?.message ? `: ${value.message}` : ''
         }`,
         HttpStatus.BAD_REQUEST

@@ -15,7 +15,7 @@ import {
 // https://docs.x.com/x-ads-api/measurement/gtm-server-side
 //
 // X has no fixed event names: every conversion type is an event created in
-// Events Manager with its own id. NEXT_PUBLIC_X_PIXEL_EVENTS maps the Postiz
+// Events Manager with its own id. NEXT_PUBLIC_X_PIXEL_EVENTS maps the Postora
 // events to them ("CompleteRegistration:o8z2x,Purchase:o8z31"), an event
 // that isn't mapped isn't sent to X.
 @PixelProvider({ provider: 'x' })

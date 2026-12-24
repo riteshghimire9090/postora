@@ -26,7 +26,7 @@ const linkDomain = (url: string) => {
   }
 };
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Postiz' : 'Gitroom'} Preview`,
+  title: `${isGeneralServerSide() ? 'Postora' : 'Gitroom'} Preview`,
   description: '',
 };
 export default async function Auth(

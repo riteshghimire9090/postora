@@ -31,7 +31,7 @@ export async function fetchLinkPreview(
       // @ts-ignore - undici-only option; blocks SSRF to internal IPs
       dispatcher: getSsrfSafeDispatcher(),
       signal: AbortSignal.timeout(10000),
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Postiz/1.0)' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Postora/1.0)' },
     });
     if (
       !response.ok ||
