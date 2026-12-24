@@ -252,7 +252,8 @@ export const TopMenu: FC = () => {
   const { isGeneral, billingEnabled } = useVariables();
   return (
     <>
-      <div className="flex flex-1 flex-col minCustom:gap-[20px] custom:gap-[8px] blurMe">
+      <div className="flex flex-1 flex-col minCustom:gap-[20px] custom:gap-[8px] wide:gap-[4px] blurMe">
+        <div className="hidden wide:block px-[12px] text-[12px] font-[600] text-textItemBlur">Plan and publish</div>
         {
           // @ts-ignore
           user?.orgId &&
@@ -285,7 +286,8 @@ export const TopMenu: FC = () => {
               ))
         }
       </div>
-      <div className="flex flex-col minCustom:gap-[20px] custom:gap-[8px] blurMe">
+      <div className="flex flex-col minCustom:gap-[20px] custom:gap-[8px] wide:gap-[4px] blurMe">
+        <div className="hidden wide:block px-[12px] text-[12px] font-[600] text-textItemBlur">Your workspace</div>
         {secondMenu
           .filter((f) => {
             if (f.hide) {

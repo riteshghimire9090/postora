@@ -273,6 +273,9 @@ module.exports = {
         custom: {
           raw: '(max-height: 800px)',
         },
+        wide: {
+          raw: '(min-width: 1301px)',
+        },
         xs: {
           max: '401px',
         },

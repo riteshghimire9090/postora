@@ -130,44 +130,52 @@ s = re.sub(r"import \{ extname \} from 'path';", "import { extname, join } from 
 assert "statSync } from" in s, "path import changed upstream"
 p.write_text(s)
 
-# --- 6. own logo and icons ---
-MARK = ('<rect width="64" height="64" rx="16" fill="#0B5D57"/><rect x="17" y="14" width="9" height="38" rx="4.5" fill="#fff"/>'
-        '<circle cx="35" cy="27" r="9.5" fill="none" stroke="#fff" stroke-width="7"/><circle cx="35" cy="27" r="3.2" fill="#FFB020"/>')
+# --- 6. own logo: a P whose bowl is a clock ---
+MARK = ('<rect width="64" height="64" rx="14" fill="#0D1B2A"/><rect x="16" y="13" width="8" height="38" rx="4" fill="#EEF1F0"/>'
+        '<circle cx="36" cy="27" r="11" fill="none" stroke="#EEF1F0" stroke-width="6"/>'
+        '<path d="M36 21v6l4 3" fill="none" stroke="#D7A55C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')
 def svg(w, h, body, box="0 0 64 64"):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="{box}">{body}</svg>'
-WORD = '<text x="76" y="43" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="34" font-weight="700" fill="{}">Postora</text>'
+WORD = '<text x="78" y="44" font-family="Plus Jakarta Sans,Arial,sans-serif" font-size="35" font-weight="700" fill="{}">Postora</text>'
 pub = pathlib.Path("apps/frontend/public")
 for f in ("postiz.svg", "logo.svg"): (pub / f).write_text(svg(64, 64, MARK))
-for f in ("postiz-text.svg", "logo-text.svg"): (pub / f).write_text(svg(210, 64, MARK + WORD.format("#fff"), "0 0 210 64"))
-jsx = MARK.replace("stroke-width", "strokeWidth")
+for f in ("postiz-text.svg", "logo-text.svg"): (pub / f).write_text(svg(214, 64, MARK + WORD.format("#EEF1F0"), "0 0 214 64"))
+def tojsx(x): return re.sub(r"(stroke|font)-(\w)", lambda m: m[1] + m[2].upper(), x)
+LINE = 'stroke="#EEF1F0" strokeOpacity="0.25"'
 pathlib.Path("apps/frontend/src/components/new-layout/logo.tsx").write_text(f"""'use client';
 
 export const Logo = () => (
-  <svg width="48" height="48" viewBox="0 0 64 64" role="img" aria-label="Postora" className="mt-[8px]">
-    {jsx}
-  </svg>
+  <div className="mt-[6px] flex items-center gap-[10px] wide:w-full wide:px-[8px]">
+    <svg width="44" height="44" viewBox="0 0 64 64" role="img" aria-label="Postora" className="shrink-0">
+      {tojsx(MARK)}
+      <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" {LINE} />
+    </svg>
+    <span className="hidden wide:block text-[21px] font-[700] -tracking-[0.4px]" aria-hidden="true">
+      Postora
+    </span>
+  </div>
 );
 """)
-word = WORD.format("currentColor").replace("font-family", "fontFamily").replace("font-size", "fontSize").replace("font-weight", "fontWeight")
 pathlib.Path("apps/frontend/src/components/ui/logo-text.component.tsx").write_text(f"""import React from 'react';
 
 export const LogoTextComponent = () => (
-  <svg width="138" height="42" viewBox="0 0 210 64" role="img" aria-label="Postora">
-    {jsx}
-    {word}
+  <svg width="147" height="44" viewBox="0 0 214 64" role="img" aria-label="Postora">
+    {tojsx(MARK)}
+    <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" fill="none" {LINE} />
+    {tojsx(WORD.format("currentColor"))}
   </svg>
 );
 """)
+def seg(x, y, x1, y1, x2, y2):
+    t = max(0, min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2)))
+    return ((x - x1 - t * (x2 - x1)) ** 2 + (y - y1 - t * (y2 - y1)) ** 2) ** .5
 def png(size):
     def px(x, y):
-        dx, dy = max(16 - x, x - 48, 0), max(16 - y, y - 48, 0)
-        if dx * dx + dy * dy > 256: return (0, 0, 0, 0)
-        d = ((x - 35) ** 2 + (y - 27) ** 2) ** .5
-        if d <= 3.2: return (255, 176, 32, 255)
-        if 6 <= d <= 13: return (255, 255, 255, 255)
-        cy = min(max(y, 18.5), 47.5)
-        if (x - 21.5) ** 2 + (y - cy) ** 2 <= 20.25: return (255, 255, 255, 255)
-        return (11, 93, 87, 255)
+        dx, dy = max(14 - x, x - 50, 0), max(14 - y, y - 50, 0)
+        if dx * dx + dy * dy > 196: return (0, 0, 0, 0)
+        if min(seg(x, y, 36, 21, 36, 27), seg(x, y, 36, 27, 40, 30)) <= 1.6: return (215, 165, 92, 255)
+        if 8 <= ((x - 36) ** 2 + (y - 27) ** 2) ** .5 <= 14 or seg(x, y, 20, 17, 20, 47) <= 4: return (238, 241, 240, 255)
+        return (13, 27, 42, 255)
     rows = b""
     for j in range(size):
         rows += b"\0"
@@ -180,4 +188,81 @@ def png(size):
 for f in ("favicon.png", "postiz-fav.png"): (pub / f).write_bytes(png(48))
 i32 = png(32)
 (pub / "favicon.ico").write_bytes(struct.pack("<HHH", 0, 1, 1) + struct.pack("<BBBBHHII", 32, 32, 0, 0, 1, 32, len(i32), 22) + i32)
+
+# --- 7. colours: Precise navy and brass, with teal for actions ---
+HEX = {"612bd3": "0f7285", "612ad5": "0f7285", "7236f1": "15879c", "5826c2": "0b5566", "8155dd": "3a93a3", "7950f2": "15879c",
+       "832ad5": "0f7285", "4f46e5": "0f7285", "262373": "0b5566", "291259": "0b3440", "b69dec": "9fd0d8", "cebdf2": "c3e3e8",
+       "8b90ff": "5fb0be", "b7c1ff": "b5dce2", "8b5cf6": "15879c", "622aff": "0f7285", "7c3aff": "15879c", "9d6eff": "3a93a3",
+       "aa0fa4": "0b5566", "d82d7e": "9a6426", "fc69ff": "d7a55c", "0e0e0e": "0a1522", "1a1919": "0f1e2e", "090b13": "0d1b2a", "080b13": "0d1b2a"}
+rx = re.compile("#(" + "|".join(HEX) + r")\b", re.I)
+n = 0
+for root in ("apps/frontend/src", "libraries/react-shared-libraries/src"):
+    for p in pathlib.Path(root).rglob("*"):
+        if p.suffix in (".tsx", ".ts", ".scss") and "node_modules" not in p.parts:
+            t = p.read_text(); u = rx.sub(lambda m: "#" + HEX[m[1].lower()], t)
+            if u != t: p.write_text(u); n += 1
+assert n > 25, n
+THEME = {
+ "dark": dict(settings="16283b", border="1d3247", sep="35506a", bgLineColor="16283b", textItemFocused="0d1b2a", textItemBlur="93a7b8",
+   boxFocused="e7c48d", blockSeparator="1d3247", **{"btn-simple": "1c3146", "box-hover": "14263a", "table-border": "1f354b", "table-header": "12233a",
+   "table-text": "9db0c0", "table-text-focused": "e0b16b", "small-strips": "0f1e2e", "big-strips": "0d1a29", "col-color": "1a2e43", "menu-dots": "6d8296"}),
+ "light": {"back-drop": "0d1b2a", "settings": "e6ebea", "sep": "cfd8d6", "border": "e1e7e5", "bgColor": "eef1f0", "bgLineColor": "dfe5e4",
+   "textItemFocused": "0b5566", "textItemBlur": "56666f", "boxFocused": "dcedef", "blockSeparator": "e8edec", "btn-simple": "e6ebea", "btn-text": "0d1b2a",
+   "box-hover": "f3f6f5", "table-border": "dfe5e4", "table-header": "f3f6f5", "table-text": "5c6b73", "table-text-focused": "8a5a16", "big-strips": "f3f6f5", "col-color": "e9eeed"}}
+p = pathlib.Path("apps/frontend/src/app/colors.scss"); s = p.read_text()
+cut = s.index(".light {"); head, rest = s[:cut], s[cut:]
+def paint(block, vals):
+    for k, v in vals.items():
+        block, c = re.subn(rf"(--new-{k}: )#[0-9a-fA-F]+;", rf"\g<1>#{v};", block, count=1); assert c == 1, k
+    return block
+p.write_text(paint(head, THEME["dark"]) + paint(rest, THEME["light"]))
+edit("libraries/nestjs-libraries/src/services/email.service.ts", ("#e6f2ff, #f0e6ff", "#eef1f0, #f4e9d6", 1))
+# light theme by default, everywhere the cookie is read
+n = 0
+for p in pathlib.Path("apps/frontend/src").rglob("*.tsx"):
+    t = p.read_text()
+    if "useCookie('mode', 'dark')" in t: p.write_text(t.replace("useCookie('mode', 'dark')", "useCookie('mode', 'light')")); n += 1
+assert n >= 5, n
+
+# --- 8. menu: wide with readable labels on large screens ---
+edit("apps/frontend/tailwind.config.cjs", ("        xs: {\n", "        wide: {\n          raw: '(min-width: 1301px)',\n        },\n        xs: {\n", 1))
+edit("apps/frontend/src/components/new-layout/layout.component.tsx",
+     ("bg-newBgColorInner w-[80px] rounded-[12px]", "bg-newBgColorInner w-[80px] wide:w-[212px] shrink-0 rounded-[12px]", 1),
+     ("'fixed h-full w-[64px] start-[20px]", "'fixed h-full w-[64px] wide:w-[196px] start-[20px]", 1))
+edit("apps/frontend/src/components/new-layout/menu-item.tsx",
+     ("rounded-[12px] hover:text", "rounded-[10px] wide:flex-row wide:justify-start wide:h-[44px] wide:px-[12px] wide:gap-[12px] hover:text", 1),
+     ("leading-[1.1] text-center", "leading-[1.1] text-center wide:text-[14px] wide:leading-[1.3] wide:text-start wide:w-auto wide:flex-1 wide:shrink wide:min-w-0", 1))
+LABEL = '<div className="hidden wide:block px-[12px] text-[12px] font-[600] text-textItemBlur">{}</div>\n'
+edit("apps/frontend/src/components/layout/top.menu.tsx",
+     ('      <div className="flex flex-1 flex-col minCustom:gap-[20px] custom:gap-[8px] blurMe">\n',
+      '      <div className="flex flex-1 flex-col minCustom:gap-[20px] custom:gap-[8px] wide:gap-[4px] blurMe">\n        ' + LABEL.format("Plan and publish"), 1),
+     ('      <div className="flex flex-col minCustom:gap-[20px] custom:gap-[8px] blurMe">\n',
+      '      <div className="flex flex-col minCustom:gap-[20px] custom:gap-[8px] wide:gap-[4px] blurMe">\n        ' + LABEL.format("Your workspace"), 1))
+
+# --- 9. sign-in page: a planned day in place of the plain text ---
+edit("apps/frontend/src/app/(app)/auth/layout.tsx", ("""          <div className="text-center">
+            Plan once.
+            <br />
+            Post everywhere you choose.
+          </div>
+""", """          <div className="w-full max-w-[520px] px-[24px]">
+            <div className="font-[700] leading-[1.15] -tracking-[1px]">
+              Your week, already planned.
+            </div>
+            <ol className="mt-[36px] text-[16px] border-s border-[#35506a]">
+              {[
+                ['08:15', 'Shop opening video', 'TikTok, Instagram'],
+                ['12:30', 'How we make momo', 'YouTube, Facebook'],
+                ['18:00', 'Weekend offer', 'Instagram, Facebook'],
+              ].map(([time, title, where]) => (
+                <li key={time} className="relative ps-[28px] pb-[28px]">
+                  <span className="absolute -start-[5px] top-[8px] w-[9px] h-[9px] rounded-full bg-[#d7a55c]" />
+                  <div className="text-[#d7a55c] font-[600] tabular-nums">{time}</div>
+                  <div className="font-[600]">{title}</div>
+                  <div className="text-[#9db0c0] text-[14px]">{where}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+""", 1))
 print(f"rebranded {changed} files as {TAG}")

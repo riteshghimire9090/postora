@@ -1,7 +1,7 @@
 # Postora
 
 Postora is a modified version of [Postiz](https://github.com/gitroomhq/postiz-app), a social media scheduling tool.
-It is not made, run or endorsed by the Postiz team.
+It is run by Precise ([precise.com.np](https://precise.com.np)). It is not made, run or endorsed by the Postiz team.
 
 **Licence:** GNU AGPL-3.0, the same as Postiz. See [LICENSE](LICENSE). Original copyright stays with the Postiz authors.
 
@@ -10,6 +10,7 @@ It is not made, run or endorsed by the Postiz team.
 | Date | Based on | Changes |
 |---|---|---|
 | 2026-12-24 | Postiz v2.31.0 | Own name, logo and legal links. Sign-up page without the Postiz user count and testimonials. Rate limits on sign-up, log-in and password reset. 95 MB video limit and an optional storage quota per workspace (`MEDIA_QUOTA_MB`). Source code link in the app. |
+| 2026-12-24 | Postiz v2.31.0 | New logo, colours, sign-in page and menu. Light theme by default. |
 
 All changes are made by [`postora/rebrand.py`](postora/rebrand.py).
 
