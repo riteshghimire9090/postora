@@ -18,7 +18,7 @@ export default async function AuthLayout({
   return (
     <MantineWrapper>
       <Toaster />
-      <div className="bg-[#0a1522] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
+      <div className="dark bg-[#0a1522] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
         {/*<style>{`html, body {overflow-x: hidden;}`}</style>*/}
         <ReturnUrlComponent />
         <AttributionComponent />
@@ -29,7 +29,7 @@ export default async function AuthLayout({
             <div className="text-[12px] opacity-70 flex gap-[12px]">
               <a className="underline" href="/terms">Terms</a>
               <a className="underline" href="/privacy">Privacy</a>
-              <a className="underline" href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.2">Source code (AGPL-3.0, based on Postiz)</a>
+              <a className="underline" href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.3">Source code (AGPL-3.0, based on Postiz)</a>
             </div>
           </div>
         </div>

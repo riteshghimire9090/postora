@@ -17,7 +17,7 @@ interface MenuItemInterface {
 }
 
 export const useMenuItem = () => {
-  const { isGeneral, automations } = useVariables();
+  const { isGeneral, automations, aiEnabled } = useVariables();
   const t = useT();
 
   const firstMenu = [
@@ -44,6 +44,7 @@ export const useMenuItem = () => {
     },
     {
       name: 'Agent',
+      hide: !aiEnabled,
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"

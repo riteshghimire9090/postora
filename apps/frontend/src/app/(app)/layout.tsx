@@ -30,6 +30,7 @@ import { ChangeDirClient } from '@gitroom/frontend/components/new-layout/change.
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language = cookieStore.get(cookieName)?.value || fallbackLng;
+  const mode = cookieStore.get('mode')?.value === 'dark' ? 'dark' : 'light';
   const Plausible = !!process.env.STRIPE_PUBLISHABLE_KEY
     ? PlausibleProvider
     : Fragment;
@@ -48,7 +49,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </head>
       <ChangeDirClient />
       <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
+        className={clsx(jakartaSans.className, mode, 'text-primary !bg-primary')}
       >
         <VariableContextComponent
           storageProvider={
@@ -91,6 +92,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           language={language}
           recaptchaSiteKey={process.env.RECAPTCHA_SITE_KEY || ''}
           automations={automationsEnabled()}
+          aiEnabled={!!process.env.OPENAI_API_KEY}
           mediaProcessing={
             process.env.STORAGE_PROVIDER === 'cloudflare' &&
             !!process.env.RUNPOD_API_KEY &&

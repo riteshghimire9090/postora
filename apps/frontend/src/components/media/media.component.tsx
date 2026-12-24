@@ -514,8 +514,8 @@ export const MediaBox: FC<{
           {!standalone && !!data?.results?.length && (
             <div className="hidden mobile:block basis-full text-[13px] text-textItemBlur">
               {t(
-                'media_select_or_upload_hint',
-                'Choose files below or upload new ones (up to 1 GB at a time).'
+                'media_select_or_upload_hint_limits',
+                'Choose files below or upload new ones. Pictures up to 10 MB, videos up to 95 MB.'
               )}
             </div>
           )}
@@ -583,8 +583,8 @@ export const MediaBox: FC<{
                         'Try a different file name or clear your search to see everything.'
                       )
                     : t(
-                        'media_empty_description',
-                        'Upload photos or videos here, or drag and drop files into this box (up to 1 GB at a time).'
+                        'media_empty_description_limits',
+                        'Upload photos or videos here, or drag and drop files into this box. Pictures up to 10 MB, videos up to 95 MB.'
                       )}
                 </p>
                 {debouncedSearch ? (

@@ -184,7 +184,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <div className="w-[1px] h-[20px] bg-blockSeparator mx-[4px] mobile:hidden" />
                           <a
                             className="text-[12px] text-textItemBlur underline underline-offset-2 hover:text-newTextColor px-[6px] py-[4px] rounded-[6px] whitespace-nowrap transition-colors"
-                            href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.2"
+                            href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.3"
                             target="_blank"
                             rel="noopener noreferrer"
                           >

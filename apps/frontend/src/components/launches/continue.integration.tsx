@@ -528,7 +528,7 @@ export const ContinueIntegration: FC<{
                   setConfirmState(null);
                   connect(true);
                 }}
-                className="bg-[#0f7285] hover:bg-[#7B3FF2] text-white rounded-[8px] py-[12px] px-[16px] text-[14px] font-semibold transition-colors"
+                className="bg-btnPrimary hover:bg-seventh text-white rounded-[8px] py-[12px] px-[16px] text-[14px] font-semibold transition-colors"
               >
                 {t('connect_confirm_continue', 'Yes, connect my account')}
               </button>

@@ -64,7 +64,7 @@ export function useUppyUploader(props: {
       restrictions: {
         // maxNumberOfFiles: 5,
         // allowedFileTypes: allowedFileTypes.split(','),
-        maxFileSize: 1000000000, // Default 1GB, but we'll override with custom validation
+        maxFileSize: 95 * 1024 * 1024, // Default 95 MB, but we'll override with custom validation
       },
     });
 
@@ -141,7 +141,7 @@ export function useUppyUploader(props: {
             const isVideo = file.type?.startsWith('video/');
 
             const maxImageSize = 30 * 1024 * 1024; // 30MB
-            const maxVideoSize = 1000 * 1024 * 1024; // 1GB
+            const maxVideoSize = 95 * 1024 * 1024; // 95 MB
 
             if (isImage && file.size > maxImageSize) {
               const error = new Error(
@@ -158,12 +158,13 @@ export function useUppyUploader(props: {
 
             if (isVideo && file.size > maxVideoSize) {
               const error = new Error(
-                `Video file "${file.name}" is too large. Maximum size allowed is 1GB.`
+                `Video file "${file.name}" is too large. Maximum size allowed is 95 MB.`
               );
               uppy2.log(error.message, 'error');
               uppy2.info(error.message, 'error', 5000);
               toast.show(
-                `Video file is too large. Maximum size allowed is 1GB.`
+                `Video file is too large. Maximum size allowed is 95 MB.`,
+                'warning'
               );
               uppy2.removeFile(file.id); // Remove file from queue
               return reject(error);
@@ -211,6 +212,24 @@ export function useUppyUploader(props: {
         addedOrder: fileOrderIndex++, // Track original order for sorting after upload
         // Add more fields as needed
       });
+    });
+    uppy2.on('restriction-failed', (file, error) => {
+      const isVideo = file?.type?.startsWith('video/');
+      toast.show(
+        isVideo
+          ? `Video file is too large. Maximum size allowed is 95 MB.`
+          : error?.message ||
+              `File is too large. Maximum size allowed is 95 MB.`,
+        'warning'
+      );
+      if (
+        !Object.keys(uppy2.getState().currentUploads).length &&
+        !uppy2.getFiles().length
+      ) {
+        setLocked(false);
+        props.onEnd();
+        fileOrderIndex = 0;
+      }
     });
     uppy2.on('error', (result) => {
       // a single file failing leaves the batch running, 'complete' reports it with the rest
