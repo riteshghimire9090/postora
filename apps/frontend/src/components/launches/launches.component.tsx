@@ -766,23 +766,21 @@ export const LaunchesComponent = () => {
             <div className="gap-[32px] flex flex-col select-none flex-1">
               {sortedIntegrations.length === 0 &&
                 (collapseMenu === '0' || channelsOpen) && (
-                  <div className="flex-1 flex flex-col justify-center">
-                    <div className="flex flex-col gap-[12px] p-[16px] rounded-[12px] bg-newBgColor border border-newTableBorder text-start">
-                      <div className="font-[600] text-[16px] text-newTextColor">
-                        {t(
-                          'connect_first_account_title',
-                          'Connect your first account'
-                        )}
-                      </div>
-                      <p className="text-[13px] leading-[1.5] text-textItemBlur">
-                        {t(
-                          'connect_first_account_description',
-                          'Link a social media account to start planning and scheduling posts in one place.'
-                        )}
-                      </p>
-                      <div className="pt-[4px] [&>div>button:first-child]:bg-btnPrimary [&>div>button:first-child]:text-white [&>div>button:first-child]:font-[600]">
-                        <AddProviderButton update={() => update(true)} />
-                      </div>
+                  <div className="flex flex-col gap-[12px] py-[12px] px-[10px] rounded-[12px] bg-newBgColor border border-newTableBorder text-start">
+                    <div className="font-[600] text-[16px] text-newTextColor">
+                      {t(
+                        'connect_first_account_title',
+                        'Connect your first account'
+                      )}
+                    </div>
+                    <p className="text-[13px] leading-[1.5] text-textItemBlur">
+                      {t(
+                        'connect_first_account_description',
+                        'Link a social media account to start planning and scheduling posts in one place.'
+                      )}
+                    </p>
+                    <div className="pt-[4px] [&>div]:gap-[6px] [&>div>button:first-child]:bg-btnPrimary [&>div>button:first-child]:text-white [&>div>button:first-child]:font-[600] [&>div>button:first-child]:ps-[8px] [&>div>button:first-child]:pe-[8px] [&>div>button:first-child]:gap-[6px] [&>div>button:first-child]:whitespace-nowrap [&>div>button:last-child]:min-w-[40px]">
+                      <AddProviderButton update={() => update(true)} />
                     </div>
                   </div>
                 )}

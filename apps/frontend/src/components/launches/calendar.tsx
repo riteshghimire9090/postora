@@ -5,7 +5,9 @@ import React, {
   Fragment,
   memo,
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -104,6 +106,9 @@ export const hours = Array.from(
   },
   (_, i) => i
 );
+
+const getInitialScrollHour = (isTodayVisible: boolean, now: dayjs.Dayjs) =>
+  isTodayVisible ? Math.max(0, now.hour() - 1) : 7;
 
 // The current time badge at the start of the now line
 const NowTime: FC<{ time: string }> = ({ time }) => (
@@ -434,7 +439,10 @@ const DaySlotColumn: FC<{ option: any[]; startDate: string }> = memo(
 
 export const DayView = () => {
   const calendar = useCalendar();
-  const { integrations, posts, postDates, startDate } = calendar;
+  const { integrations, posts, postDates, startDate, loading } = calendar;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const slotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const hasScrolled = useRef(false);
 
   // Set dayjs locale based on current language
   const currentLanguage = i18next.resolvedLanguage || 'en';
@@ -499,9 +507,50 @@ export const DayView = () => {
     return upcoming === -1 ? options.length : upcoming;
   }, [options, startDate, now]);
 
+  useEffect(() => {
+    if (hasScrolled.current || loading || !options.length) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (hasScrolled.current) {
+        return;
+      }
+      const container = scrollRef.current;
+      if (!container) {
+        return;
+      }
+      const current = newDayjs();
+      const isTodayVisible = newDayjs(startDate).isSame(current, 'day');
+      const targetMinutes = getInitialScrollHour(isTodayVisible, current) * 60;
+      const foundIndex = options.findIndex(
+        (option) => option[0].time >= targetMinutes
+      );
+      const targetIndex = foundIndex === -1 ? options.length - 1 : foundIndex;
+      const targetEl = slotRefs.current[targetIndex];
+      if (!targetEl) {
+        return;
+      }
+      const nowLineOffset = targetIndex === nowIndex ? 20 : 0;
+      container.scrollTop = Math.max(
+        0,
+        targetEl.getBoundingClientRect().top -
+          container.getBoundingClientRect().top +
+          container.scrollTop -
+          nowLineOffset
+      );
+      hasScrolled.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loading, options, startDate, nowIndex]);
+
+  slotRefs.current.length = options.length;
+
   return (
     <div className="flex flex-col gap-[10px] flex-1 relative">
-      <div className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
+      <div
+        ref={scrollRef}
+        className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor"
+      >
         {options.map((option, index) => (
           <Fragment key={option[0].time}>
             {/* sits in the 20px gap under the previous slot */}
@@ -511,7 +560,12 @@ export const DayView = () => {
                 className={clsx(index > 0 && '-mt-[20px]')}
               />
             )}
-            <div className="text-center text-[14px] min-h-[21px] shrink-0">
+            <div
+              ref={(el) => {
+                slotRefs.current[index] = el;
+              }}
+              className="text-center text-[14px] min-h-[21px] shrink-0"
+            >
               {slotDate(startDate, option[0].time).format(
                 isUSCitizen() ? 'hh:mm A' : 'LT'
               )}
@@ -532,8 +586,10 @@ export const DayView = () => {
   );
 };
 export const WeekView = () => {
-  const { startDate, endDate } = useCalendar();
-  const t = useT();
+  const { startDate, loading } = useCalendar();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const hourRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const hasScrolled = useRef(false);
 
   // Use dayjs to get localized day names
   const localizedDays = useMemo(() => {
@@ -553,10 +609,45 @@ export const WeekView = () => {
     return days;
   }, [i18next.resolvedLanguage, startDate]);
 
+  useEffect(() => {
+    if (hasScrolled.current || loading) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (hasScrolled.current) {
+        return;
+      }
+      const container = scrollRef.current;
+      const firstHourEl = hourRefs.current[0];
+      if (!container || !firstHourEl) {
+        return;
+      }
+      const now = newDayjs();
+      const isTodayVisible = localizedDays.some((day) =>
+        day.date.isSame(now, 'day')
+      );
+      const targetHour = getInitialScrollHour(isTodayVisible, now);
+      const targetEl = hourRefs.current[targetHour];
+      if (!targetEl) {
+        return;
+      }
+      container.scrollTop = Math.max(
+        0,
+        targetEl.getBoundingClientRect().top -
+          firstHourEl.getBoundingClientRect().top
+      );
+      hasScrolled.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [loading, localizedDays]);
+
   return (
     <div className="flex flex-col text-textColor flex-1">
       <div className="flex-1 relative">
-        <div className="grid [grid-template-columns:136px_repeat(7,_minmax(0,_1fr))] tablet:[grid-template-columns:72px_repeat(7,_minmax(100px,_1fr))] gap-[4px] rounded-[10px] absolute h-full start-0 top-0 w-full overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
+        <div
+          ref={scrollRef}
+          className="grid [grid-template-columns:136px_repeat(7,_minmax(0,_1fr))] tablet:[grid-template-columns:72px_repeat(7,_minmax(100px,_1fr))] gap-[4px] rounded-[10px] absolute h-full start-0 top-0 w-full overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor"
+        >
           <div className="z-10 bg-newTableHeader flex justify-center items-center flex-col h-[62px] rounded-[8px] sticky top-0"></div>
           {localizedDays.map((day, index) => (
             <div
@@ -582,7 +673,12 @@ export const WeekView = () => {
           ))}
           {hours.map((hour) => (
             <Fragment key={hour}>
-              <div className="p-2 pe-4 tablet:px-[4px] text-center items-center justify-center flex text-[14px] tablet:text-[12px] tablet:whitespace-nowrap text-newTableText">
+              <div
+                ref={(el) => {
+                  hourRefs.current[hour] = el;
+                }}
+                className="p-2 pe-4 tablet:px-[4px] text-center items-center justify-center flex text-[14px] tablet:text-[12px] tablet:whitespace-nowrap text-newTableText"
+              >
                 {convertTimeFormatBasedOnLocality(hour)}
               </div>
               {localizedDays.map((day, indexDay) => (

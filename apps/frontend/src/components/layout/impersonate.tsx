@@ -566,6 +566,9 @@ const ChargesModal: FC<{ close: () => void }> = ({ close }) => {
   );
 };
 
+const adminBarButtonClass =
+  'h-[36px] px-[12px] rounded-[8px] bg-btnSimple text-btnText text-[14px] font-[500] hover:bg-boxHover transition-colors cursor-pointer whitespace-nowrap inline-flex items-center justify-center';
+
 const ManageBilling = () => {
   const { openModal } = useModals();
   const t = useT();
@@ -578,12 +581,13 @@ const ManageBilling = () => {
   }, []);
 
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-red-700 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
       {t('manage_billing', 'Manage Billing')}
-    </div>
+    </button>
   );
 };
 
@@ -684,14 +688,16 @@ const ImpersonatedUser = () => {
   }, [user, sendDeletionLink]);
 
   return (
-    <div className="whitespace-nowrap">
-      {t('impersonating', 'Impersonating:')}{' '}
-      <span
-        className="underline cursor-pointer max-w-[250px] inline-block truncate align-bottom"
+    <div className="flex items-center gap-[8px] whitespace-nowrap text-[14px]">
+      <span className="w-[8px] h-[8px] rounded-full bg-amber-500 shrink-0" />
+      <span className="font-[600]">{t('impersonating', 'Impersonating:')}</span>
+      <button
+        type="button"
+        className="underline cursor-pointer max-w-[250px] inline-block truncate text-start"
         onClick={handleClick}
       >
         {user?.email || user?.id}
-      </span>
+      </button>
     </div>
   );
 };
@@ -728,6 +734,7 @@ export const Subscription = () => {
       name="sub"
       label=""
       value=""
+      className="!h-[36px] !px-[12px] !bg-newBgColor"
     >
       <option>
         {t('add_free_subscription', '-- ADD FREE SUBSCRIPTION --')}
@@ -834,18 +841,19 @@ const AddAnnouncement = () => {
 
   const handleClick = useCallback(() => {
     openModal({
-      title: t('add_announcement', 'Add Announcement'),
+      title: t('admin_add_announcement', 'Add announcement'),
       children: (close) => <AddAnnouncementModal close={close} />,
     });
   }, []);
 
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-green-700 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
-      {t('add_announcement', 'Add Announcement')}
-    </div>
+      {t('admin_add_announcement', 'Add announcement')}
+    </button>
   );
 };
 
@@ -926,12 +934,13 @@ const AddTeamMember = () => {
   }, []);
 
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-teal-700 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
       {t('add_team_member', 'Add Team Member')}
-    </div>
+    </button>
   );
 };
 
@@ -1395,12 +1404,13 @@ const GrantCredits = () => {
   }, []);
 
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-blue-600 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
       {t('ai_credits', 'AI Credits')}
-    </div>
+    </button>
   );
 };
 
@@ -1410,12 +1420,13 @@ const ViewErrors = () => {
     window.location.href = '/admin/errors';
   }, []);
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-blue-700 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
-      {t('view_errors', 'View Errors')}
-    </div>
+      {t('admin_errors', 'Errors')}
+    </button>
   );
 };
 
@@ -1425,12 +1436,13 @@ const ViewStats = () => {
     window.location.href = '/admin/stats';
   }, []);
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-purple-700 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
-      {t('view_stats', 'View Stats')}
-    </div>
+      {t('admin_statistics', 'Statistics')}
+    </button>
   );
 };
 
@@ -1440,19 +1452,20 @@ const ImportDebugPost = () => {
 
   const handleClick = useCallback(() => {
     openModal({
-      title: t('import_debug_post', 'Import Debug Post'),
+      title: t('admin_import_debug_post', 'Import debug post'),
       maxSize: 800,
       children: (close) => <ImportDebugPostModal close={close} />,
     });
   }, []);
 
   return (
-    <div
-      className="px-[10px] rounded-[4px] bg-yellow-600 text-white cursor-pointer whitespace-nowrap"
+    <button
+      type="button"
+      className={adminBarButtonClass}
       onClick={handleClick}
     >
-      {t('import_debug_post', 'Import Debug Post')}
-    </div>
+      {t('admin_import_debug_post', 'Import debug post')}
+    </button>
   );
 };
 
@@ -1560,8 +1573,8 @@ const SwitchUser = () => {
   }, [selected]);
 
   return (
-    <div className="relative flex items-center gap-[10px]">
-      <div className="flex-1 min-w-[220px]">
+    <div className="relative flex items-center gap-[8px] mobile:w-full">
+      <div className="flex-1 min-w-[220px] mobile:min-w-0">
         <Input
           autoComplete="off"
           placeholder={t('select_user_to_switch_to', 'Select user to switch to')}
@@ -1569,6 +1582,7 @@ const SwitchUser = () => {
           disableForm={true}
           label=""
           removeError={true}
+          className="!h-[36px] !bg-newBgColor"
           value={
             selected
               ? `${selected.name ? `${selected.name} - ` : ''}${selected.email}`
@@ -1584,7 +1598,7 @@ const SwitchUser = () => {
         onClick={doSwitch}
         loading={switching}
         disabled={!selected}
-        className="rounded-[4px] whitespace-nowrap"
+        className="!h-[36px] rounded-[8px] text-[14px] whitespace-nowrap"
       >
         {t('switch_user', 'Switch User')}
       </Button>
@@ -1594,12 +1608,12 @@ const SwitchUser = () => {
             className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
             onClick={() => setName('')}
           />
-          <div className="absolute top-[100%] start-0 w-max min-w-full max-w-[90vw] bg-sixth border border-customColor6 text-textColor z-[999]">
+          <div className="absolute top-[calc(100%+4px)] start-0 w-max min-w-full max-w-[90vw] bg-newBgColorInner border border-newTableBorder rounded-[8px] shadow-menu text-newTextColor max-h-[360px] overflow-y-auto z-[999]">
             {mapData.map((item: any) => (
               <div
                 onClick={pick(item)}
                 key={item?.id}
-                className="p-[10px] border-b border-customColor6 hover:bg-tableBorder cursor-pointer whitespace-nowrap truncate"
+                className="p-[10px] border-b last:border-b-0 border-newTableBorder hover:bg-boxHover cursor-pointer whitespace-nowrap truncate text-[14px]"
               >
                 {t('user_1', 'user:')}
                 {item?.id?.split('-')?.at(-1)} -{' '}
@@ -1681,72 +1695,85 @@ export const Impersonate = () => {
     );
   }, [data]);
   return (
-    <div>
-      <div className="bg-forth h-[52px] mobile:h-auto mobile:py-[8px] mobile:px-[8px] flex justify-center items-center border-input border rounded-[8px] text-white">
-        <div
-          className={`relative flex flex-col ${
-            user?.impersonate ? 'w-full px-[20px] mobile:px-0' : 'w-[600px] mobile:w-full'
-          }`}
-        >
-          <div className="relative z-[1]">
-            {user?.impersonate ? (
-              <div className="text-center flex justify-center items-center gap-[10px] mobile:flex-wrap">
+    <div className="mb-[8px]">
+      <div
+        className={clsx(
+          'min-h-[52px] py-[7px] px-[12px] mobile:py-[8px] mobile:px-[10px] flex items-center border rounded-[12px] text-newTextColor',
+          user?.impersonate
+            ? 'bg-amber-500/15 border-amber-500/60'
+            : 'bg-newBgColorInner border-newTableBorder'
+        )}
+      >
+        <div className="w-full">
+          {user?.impersonate ? (
+            <div className="flex flex-wrap items-center justify-between gap-[8px]">
+              <div className="flex flex-wrap items-center gap-[8px]">
                 <ImpersonatedUser />
-                <div>
-                  <div
-                    className="px-[10px] rounded-[4px] bg-red-500 text-white cursor-pointer"
-                    onClick={stopImpersonating}
-                  >
-                    X
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  className="h-[36px] px-[12px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[14px] font-[600] transition-colors cursor-pointer whitespace-nowrap inline-flex items-center justify-center"
+                  onClick={stopImpersonating}
+                >
+                  {t('admin_stop_impersonating', 'Stop impersonating')}
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-[8px] mobile:w-full">
                 {user?.tier?.current === 'FREE' && <Subscription />}
                 {user?.tier?.team_members && <AddTeamMember />}
                 {billingEnabled && <ManageBilling />}
                 {billingEnabled && <GrantCredits />}
                 <SwitchUser />
               </div>
-            ) : (
-              <div className="flex items-center gap-[10px] mobile:flex-wrap">
-                <div className="flex-1 mobile:basis-full">
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-[8px] mobile:flex-wrap">
+              <div className="relative flex-1 min-w-[240px] max-w-[380px] mobile:min-w-0 mobile:max-w-none mobile:basis-full">
+                <div className={clsx(!!data?.length && 'relative z-[999]')}>
                   <Input
                     autoComplete="off"
-                    placeholder="Write the user details"
+                    placeholder={t(
+                      'admin_search_user_placeholder',
+                      'Find a user by name, email or ID'
+                    )}
                     name="impersonate"
                     disableForm={true}
                     label=""
                     removeError={true}
+                    className="!h-[36px] !bg-newBgColor"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
                 </div>
-                <ImportDebugPost />
-                <AddAnnouncement />
-                <ViewErrors />
+                {!!data?.length && (
+                  <>
+                    <div
+                      className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
+                      onClick={() => setName('')}
+                    />
+                    <div className="absolute top-[calc(100%+4px)] w-max min-w-full max-w-[90vw] start-0 bg-newBgColorInner border border-newTableBorder rounded-[8px] shadow-menu text-newTextColor max-h-[360px] overflow-y-auto z-[999]">
+                      {mapData?.map((user: any) => (
+                        <div
+                          onClick={setUser(user?.id)}
+                          key={user?.id}
+                          className="p-[10px] border-b last:border-b-0 border-newTableBorder hover:bg-boxHover cursor-pointer whitespace-nowrap truncate text-[14px]"
+                        >
+                          {t('user_1', 'user:')}
+                          {user?.id?.split('-')?.at(-1)} - {user?.name} -{' '}
+                          {user?.email} - {user?.orgName} ({user?.role} /{' '}
+                          {user?.tier} / {user?.providerName})
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center gap-[8px] flex-wrap mobile:w-full">
                 <ViewStats />
+                <ViewErrors />
+                <AddAnnouncement />
+                <ImportDebugPost />
               </div>
-            )}
-          </div>
-          {!!data?.length && (
-            <>
-              <div
-                className="bg-primary/80 fixed start-0 top-0 w-full h-full z-[998]"
-                onClick={() => setName('')}
-              />
-              <div className="absolute top-[100%] w-max min-w-full max-w-[90vw] start-0 bg-sixth border border-customColor6 text-textColor z-[999]">
-                {mapData?.map((user: any) => (
-                  <div
-                    onClick={setUser(user?.id)}
-                    key={user?.id}
-                    className="p-[10px] border-b border-customColor6 hover:bg-tableBorder cursor-pointer whitespace-nowrap truncate"
-                  >
-                    {t('user_1', 'user:')}
-                    {user?.id?.split('-')?.at(-1)} - {user?.name} - {user?.email}{' '}
-                    - {user?.orgName} ({user?.role} / {user?.tier} / {user?.providerName})
-                  </div>
-                ))}
-              </div>
-            </>
+            </div>
           )}
         </div>
       </div>

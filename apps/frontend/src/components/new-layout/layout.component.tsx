@@ -131,7 +131,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         id="left-menu"
                         className={clsx(
                           'fixed h-full w-[64px] wide:w-[196px] start-[20px] flex flex-1 top-0 mobile:static mobile:h-auto mobile:min-h-full mobile:mx-auto',
-                          user?.admin && 'pt-[52px] max-h-[1000px]:w-[500px]'
+                          user?.admin && 'pt-[60px] max-h-[1000px]:w-[500px]'
                         )}
                       >
                         <div className="flex flex-col h-full gap-[32px] mobile:gap-[16px] flex-1 min-w-0 pt-[12px] pb-[20px] mobile:pb-[12px]">
@@ -184,7 +184,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <div className="w-[1px] h-[20px] bg-blockSeparator mx-[4px] mobile:hidden" />
                           <a
                             className="text-[12px] text-textItemBlur underline underline-offset-2 hover:text-newTextColor px-[6px] py-[4px] rounded-[6px] whitespace-nowrap transition-colors"
-                            href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.3"
+                            href="https://github.com/riteshghimire9090/postora/tree/v2.31.0-postora.4"
                             target="_blank"
                             rel="noopener noreferrer"
                           >

@@ -12,6 +12,7 @@ It is run by Precise ([precise.com.np](https://precise.com.np)). It is not made,
 | 2026-12-24 | Postiz v2.31.0 | Own name, logo and legal links. Sign-up page without the Postiz user count and testimonials. Rate limits on sign-up, log-in and password reset. 95 MB video limit and an optional storage quota per workspace (`MEDIA_QUOTA_MB`). Source code link in the app. |
 | 2026-12-24 | Postiz v2.31.0 | New logo, colours, sign-in page and menu. Light theme by default. |
 | 2026-12-24 | Postiz v2.31.0 | Clearer calendar, channels, settings, media and admin screens. Correct upload limits in the app. The Agent page is hidden when no AI key is set. |
+| 2026-12-24 | Postiz v2.31.0 | New administrator bar, clearer first screen, and the calendar opens at the current time. |
 
 The first two sets of changes are made by [`postora/rebrand.py`](postora/rebrand.py). Later changes are normal commits on top of it.
 
